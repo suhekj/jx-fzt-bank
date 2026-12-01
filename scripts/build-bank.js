@@ -92,22 +92,37 @@ function main() {
   // 统计
   const byType = { single: 0, judge: 0, multi: 0 };
   const byCat = {};
+  const singleDist = { A:0, B:0, C:0, D:0, E:0 };
+  let multiAll = 0, judgeRight = 0;
   questions.forEach(q => {
     byType[q.type] = (byType[q.type] || 0) + 1;
     byCat[q.cat] = (byCat[q.cat] || 0) + 1;
+    if(q.type==='single' && q.answer[0]) singleDist[q.answer[0]] = (singleDist[q.answer[0]]||0)+1;
+    if(q.type==='multi' && q.answer.length===q.options.length) multiAll++;
+    if(q.type==='judge' && q.answer[0]==='A') judgeRight++;
   });
+
+  // 答案分布合理性告警（不阻断提交，仅提示出题均衡度）
+  const nSingle = byType.single, nMulti = byType.multi, nJudge = byType.judge;
+  if(nSingle){
+    const hot = Object.entries(singleDist).find(([,v])=> v/nSingle > 0.40);
+    if(hot) console.warn(`[告警] 单选答案 ${hot[0]} 占比 ${(hot[1]/nSingle*100).toFixed(1)}%，存在扎堆，应打散选项位置`);
+  }
+  if(nMulti && multiAll/nMulti > 0.30) console.warn(`[告警] 多选全选占比 ${(multiAll/nMulti*100).toFixed(1)}%，偏高，应多设计 2-3 个答案的干扰项`);
+  if(nJudge && Math.max(judgeRight, nJudge-judgeRight)/nJudge > 0.70) console.warn(`[告警] 判断正误比失衡（正确 ${judgeRight}/${nJudge}），应平衡正确与错误题`);
 
   const bank = {
     version,
     updatedAt,
     total: questions.length,
     sourceHash,
-    stats: { byType, byCat },
+    stats: { byType, byCat, singleDist, multiAll, judgeRight },
     questions
   };
 
   fs.writeFileSync(OUT, JSON.stringify(bank));
   console.log(`[完成] 共 ${questions.length} 题；单选 ${byType.single} / 判断 ${byType.judge} / 多选 ${byType.multi}${unchanged ? '（题目无变化，沿用原版本）' : '（题目已更新）'}`);
+  if(nSingle) console.log(`[分布] 单选 ${JSON.stringify(singleDist)}；多选全选 ${multiAll}/${nMulti}；判断正确 ${judgeRight}/${nJudge}`);
   console.log(`[完成] 已写入 ${path.relative(ROOT, OUT)}`);
 }
 
