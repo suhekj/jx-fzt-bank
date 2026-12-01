@@ -1,6 +1,22 @@
 {
  "version": "2026-12-01",
- "updatedAt": "2026-12-01 12:06",
+ "updatedAt": "2026-12-01 12:11",
+ "total": 512,
+ "sourceHash": "5ba2c4da872b",
+ "stats": {
+  "byType": {
+   "single": 286,
+   "judge": 112,
+   "multi": 114
+  },
+  "byCat": {
+   "辅警": 112,
+   "法律": 193,
+   "综合": 110,
+   "时政": 85,
+   "公安情景": 12
+  }
+ },
  "questions": [
   {
    "id": 1,
