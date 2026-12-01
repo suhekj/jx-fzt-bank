@@ -106,7 +106,7 @@ function main() {
     questions
   };
 
-  fs.writeFileSync(OUT, JSON.stringify(bank, null, 1));
+  fs.writeFileSync(OUT, JSON.stringify(bank));
   console.log(`[完成] 共 ${questions.length} 题；单选 ${byType.single} / 判断 ${byType.judge} / 多选 ${byType.multi}${unchanged ? '（题目无变化，沿用原版本）' : '（题目已更新）'}`);
   console.log(`[完成] 已写入 ${path.relative(ROOT, OUT)}`);
 }
