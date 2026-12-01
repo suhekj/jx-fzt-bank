@@ -1,0 +1,38 @@
+name: 更新辅警题库
+
+# 每小时自动校验并打包题库；也可在仓库页面手动触发（Actions → 本工作流 → Run workflow）
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+# 允许工作流向仓库提交 bank.json
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 校验题目并生成 bank.json
+        run: node scripts/build-bank.js
+
+      - name: 提交题库变更（无实质变化则跳过）
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add questions.json bank.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(bank): 定时更新题库 (run #${{ github.run_number }})"
+            git push
+          else
+            echo "题库无实质变化，跳过提交"
+          fi
